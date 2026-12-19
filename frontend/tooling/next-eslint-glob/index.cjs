@@ -3,7 +3,7 @@
 const { isAbsolute } = require("node:path");
 const { globSync: safeGlobSync } = require("tinyglobby");
 
-// Next 16.4.2 uses only this directory-discovery API. The override is scoped
+// Next 16.4.5 uses only this directory-discovery API. The override is scoped
 // to that plugin version until upstream removes its unpatched braces chain.
 function globSync(pattern, options) {
   if (typeof pattern !== "string" || options?.onlyDirectories !== true ||

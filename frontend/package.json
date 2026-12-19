@@ -18,7 +18,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "next": "16.4.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1"
@@ -34,7 +34,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.5",
     "fast-glob": "file:./tooling/next-eslint-glob",
     "minimatch": "file:./tooling/eslint-minimatch",
     "jsdom": "^30.1.3",
@@ -43,7 +43,7 @@
     "vitest": "5.0.3"
   },
   "overrides": {
-    "@next/eslint-plugin-next@16.4.2": {
+    "@next/eslint-plugin-next@16.4.5": {
       "fast-glob": "$fast-glob"
     },
     "eslint@9.39.5": {
@@ -65,7 +65,11 @@
       "minimatch": "$minimatch"
     },
     "@typescript-eslint/typescript-estree@8.71.0": {
-      "minimatch": "11.0.4"
-    }
+      "minimatch": "11.0.19"
+    },
+    "cross-spawn@7.0.6": "7.1.2",
+    "semver@6.3.1": "6.3.2",
+    "semver@7.8.5": "7.8.6",
+    "vite@8.3.5": "8.3.7"
   }
 }

@@ -46,7 +46,7 @@ test("Next ESLint uses the version-scoped safe adapter without the vulnerable de
   const manifest = JSON.parse(await readFile(new URL("../frontend/package.json", import.meta.url), "utf8"));
   const pluginManifest = require("@next/eslint-plugin-next/package.json");
   const replacement = JSON.parse(await readFile(join(dirname(pluginRequire.resolve("fast-glob")), "package.json"), "utf8"));
-  assert.equal(pluginManifest.version, "16.4.2");
+  assert.equal(pluginManifest.version, "16.4.5");
   // A root dependency reference avoids resolving a relative override inside the plugin.
   assert.equal(manifest.devDependencies["fast-glob"], "file:./tooling/next-eslint-glob");
   assert.equal(manifest.overrides[`@next/eslint-plugin-next@${pluginManifest.version}`]["fast-glob"], "$fast-glob");

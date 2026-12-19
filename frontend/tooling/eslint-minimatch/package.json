@@ -13,6 +13,6 @@
     "node": "24.x"
   },
   "dependencies": {
-    "minimatch-safe": "npm:minimatch@11.0.4"
+    "minimatch-safe": "npm:minimatch@11.0.19"
   }
 }

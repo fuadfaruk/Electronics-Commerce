@@ -60,17 +60,17 @@ test("every pinned legacy consumer resolves the adapter and modern consumers res
   }
   const engineRequire = createRequire(require.resolve("minimatch"));
   assert.equal(engineRequire("minimatch-safe/package.json").name, "minimatch");
-  assert.equal(engineRequire("minimatch-safe/package.json").version, "11.0.4");
+  assert.equal(engineRequire("minimatch-safe/package.json").version, "11.0.19");
   const estreeRequire = createRequire(require.resolve("@typescript-eslint/typescript-estree"));
-  assert.equal(estreeRequire("minimatch/package.json").version, "11.0.4");
+  assert.equal(estreeRequire("minimatch/package.json").version, "11.0.19");
   assert.equal(typeof estreeRequire("minimatch").minimatch, "function");
   assert.notEqual(estreeRequire("minimatch"), minimatch);
   assert.deepEqual(lock.packages["node_modules/minimatch"], { resolved: "tooling/eslint-minimatch", link: true });
   for (const [path, entry] of Object.entries(lock.packages)) {
     assert.equal(path.startsWith("node_modules/") && path.includes("/tooling/eslint-minimatch"), false, path);
     if (entry.name === "minimatch" || /\/minimatch\/-\/minimatch-/.test(entry.resolved ?? "")) {
-      assert.equal(entry.version, "11.0.4", path);
-      assert.equal(entry.resolved, "https://registry.npmjs.org/minimatch/-/minimatch-11.0.4.tgz");
+      assert.equal(entry.version, "11.0.19", path);
+      assert.equal(entry.resolved, "https://registry.npmjs.org/minimatch/-/minimatch-11.0.19.tgz");
       assert.match(entry.integrity, /^sha512-/);
     }
   }
