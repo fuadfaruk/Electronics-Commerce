@@ -18,8 +18,10 @@ npm.cmd ci --registry=https://registry.npmjs.org/
 npm.cmd run dev
 ```
 
-Local loopback HTTP is supported for development; production remote API/storefront
-origins require HTTPS. `STOREFRONT_MODE=mock` explicitly enables sample browsing,
+Local loopback HTTP is supported for development; production API/storefront origins
+also support plain HTTP by default. Set `STOREFRONT_ALLOW_HTTP=false` and
+`Security__RequireHttps=true` on the API to require HTTPS.
+`STOREFRONT_MODE=mock` explicitly enables sample browsing,
 with checkout/accounts/staff mutations disabled. Missing or invalid production mode
 does not default to mock, and a live failure never falls back to sample data.
 `API_BASE_URL` is server-only. Do not use obsolete `NEXT_PUBLIC_API_BASE_URL` or

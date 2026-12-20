@@ -20,7 +20,9 @@ public sealed class ProductionConfigurationTests
         return exception;
     }
     [Fact] public void Missing_connection_is_not_a_runtime_default() => Reject(new Dictionary<string, string?> { ["ConnectionStrings:DefaultConnection"] = "" }, "nonempty ConnectionStrings");
-    [Fact] public void Production_storefront_requires_canonical_https() => Reject(new Dictionary<string, string?> { ["Storefront:Origin"] = "http://shop.example.com" }, "canonical storefront HTTPS");
+    [Fact] public void Production_storefront_allows_http_by_default() => Reject(new Dictionary<string, string?> { ["Storefront:Origin"] = "http://shop.example.com", ["Security:RequireHttps"] = null, ["AllowedHosts"] = "api.example.com" }, "SslMode=VerifyFull");
+    [Fact] public void Production_storefront_requires_https_when_explicitly_enabled() => Reject(new Dictionary<string, string?> { ["Storefront:Origin"] = "http://shop.example.com", ["Security:RequireHttps"] = "true" }, "canonical HTTPS origin");
+    [Fact] public void Production_rejects_malformed_https_setting() => Reject(new Dictionary<string, string?> { ["Security:RequireHttps"] = "sometimes" }, "Security__RequireHttps");
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -36,8 +38,8 @@ public sealed class ProductionConfigurationTests
     [Theory]
     [InlineData("api.example.com; www.example.com")]
     [InlineData("127.0.0.1;[::1]")]
-    public void Explicit_host_lists_reach_the_next_production_gate(string hosts) => Reject(new Dictionary<string, string?> { ["AllowedHosts"] = hosts, ["Security:KeyCertificateThumbprint"] = "" }, "certificate-encrypted");
-    [Fact] public void Production_key_ring_requires_certificate_encryption() => Reject(new Dictionary<string, string?> { ["AllowedHosts"] = "api.example.com", ["Security:KeyCertificateThumbprint"] = "" }, "certificate-encrypted");
+    public void Explicit_host_lists_reach_the_next_production_gate(string hosts) => Reject(new Dictionary<string, string?> { ["AllowedHosts"] = hosts, ["Security:RequireHttps"] = "true", ["Security:KeyCertificateThumbprint"] = "" }, "certificate-encrypted");
+    [Fact] public void Production_key_ring_requires_certificate_encryption_when_https_is_enabled() => Reject(new Dictionary<string, string?> { ["AllowedHosts"] = "api.example.com", ["Security:RequireHttps"] = "true", ["Security:KeyCertificateThumbprint"] = "" }, "certificate-encrypted");
     [Theory]
     [InlineData(null)]
     [InlineData("false")]
@@ -65,7 +67,7 @@ public sealed class ProductionConfigurationTests
         var exception = Reject(new Dictionary<string, string?>
         {
             ["OwnerNotifications:Enabled"] = "true", ["Telegram:BotToken"] = OwnerNotificationTestSettings.BotToken,
-            ["Telegram:OwnerChatId"] = chat, ["AllowedHosts"] = "api.example.com", ["Security:KeyCertificateThumbprint"] = ""
+            ["Telegram:OwnerChatId"] = chat, ["AllowedHosts"] = "api.example.com", ["Security:RequireHttps"] = "true", ["Security:KeyCertificateThumbprint"] = ""
         }, "certificate-encrypted");
         Assert.DoesNotContain(OwnerNotificationTestSettings.BotToken, exception.ToString()); Assert.DoesNotContain(chat, exception.Message);
     }
@@ -116,7 +118,7 @@ public sealed class ProductionConfigurationTests
         var exception = Reject(new Dictionary<string, string?>
         {
             ["OwnerNotifications:Enabled"] = "false", ["Telegram:BotToken"] = "synthetic-invalid-token", ["Telegram:OwnerChatId"] = "@synthetic-owner",
-            ["AllowedHosts"] = "api.example.com", ["Security:KeyCertificateThumbprint"] = ""
+            ["AllowedHosts"] = "api.example.com", ["Security:RequireHttps"] = "true", ["Security:KeyCertificateThumbprint"] = ""
         }, "certificate-encrypted");
         Assert.DoesNotContain("synthetic-invalid-token", exception.ToString()); Assert.DoesNotContain("@synthetic-owner", exception.ToString());
     }

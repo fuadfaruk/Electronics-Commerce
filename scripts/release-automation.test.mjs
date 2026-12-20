@@ -666,7 +666,7 @@ test("IIS frontend environment guard permits only one optional literal guest-onl
       . ([scriptblock]::Create($function.Extent.Text))
     }
     $required = @{ PORT = '%HTTP_PLATFORM_PORT%'; HOSTNAME = '127.0.0.1'; NODE_ENV = 'production';
-      STOREFRONT_MODE = 'live'; API_BASE_URL = '%API_BASE_URL%'; STOREFRONT_URL = '%STOREFRONT_URL%' }
+      STOREFRONT_MODE = 'live'; STOREFRONT_ALLOW_HTTP = 'true'; API_BASE_URL = '%API_BASE_URL%'; STOREFRONT_URL = '%STOREFRONT_URL%' }
     function New-TestPlatform {
       $document = [Xml.XmlDocument]::new()
       $document.LoadXml('<httpPlatform><environmentVariables /></httpPlatform>')

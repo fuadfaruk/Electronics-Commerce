@@ -45,7 +45,7 @@ public sealed class OwnerOrderNotifications(IDataProtectionProvider protection, 
         if (!settings.Enabled) return null;
         if (!Uri.TryCreate(configuration["Storefront:Origin"], UriKind.Absolute, out var origin) ||
             !string.IsNullOrEmpty(origin.UserInfo) || origin.AbsolutePath != "/" || !string.IsNullOrEmpty(origin.Query) || !string.IsNullOrEmpty(origin.Fragment) ||
-            origin.Scheme != "https" && !(origin.IsLoopback && origin.Scheme == "http"))
+            origin.Scheme != "https" && !(origin.Scheme == "http" && (origin.IsLoopback || !configuration.GetValue("Security:RequireHttps", false))))
             throw new InvalidOperationException("A canonical credential-free storefront origin is required.");
         var text = new StringBuilder();
         text.Append("Accepted at: ").Append(order.CreatedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture)).Append('\n');

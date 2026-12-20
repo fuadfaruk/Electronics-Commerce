@@ -80,7 +80,7 @@ function Assert-CheckoutPaused([string] $Path) {
 
 function Assert-FrontendEnvironment([Xml.XmlElement] $Platform) {
     $requiredEnvironment = @{ PORT = '%HTTP_PLATFORM_PORT%'; HOSTNAME = '127.0.0.1'; NODE_ENV = 'production';
-        STOREFRONT_MODE = 'live'; API_BASE_URL = '%API_BASE_URL%'; STOREFRONT_URL = '%STOREFRONT_URL%' }
+        STOREFRONT_MODE = 'live'; STOREFRONT_ALLOW_HTTP = 'true'; API_BASE_URL = '%API_BASE_URL%'; STOREFRONT_URL = '%STOREFRONT_URL%' }
     foreach ($name in $requiredEnvironment.Keys) {
         $variables = @($Platform.SelectNodes("environmentVariables/environmentVariable[@name='$name']"))
         if ($variables.Count -ne 1 -or $variables[0].GetAttribute('value') -cne $requiredEnvironment[$name]) { throw 'Frontend IIS runtime environment is incomplete or unsafe.' }

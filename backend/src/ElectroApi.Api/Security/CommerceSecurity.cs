@@ -21,7 +21,7 @@ public sealed class CommerceSecurity(IDataProtectionProvider protection, UserMan
     private readonly IDataProtector _guest = protection.CreateProtector("ElectroMart.GuestCheckout.v1");
     public static string Token() => Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
     public static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
-    public CookieOptions Cookie(TimeSpan lifetime) => new() { HttpOnly = true, Secure = !environment.IsDevelopment() || configuration.GetValue("Security:DevelopmentHttps", false), SameSite = SameSiteMode.Lax, Path = "/", MaxAge = lifetime, IsEssential = true };
+    public CookieOptions Cookie(TimeSpan lifetime) => new() { HttpOnly = true, Secure = configuration.GetValue("Security:RequireHttps", false) && (!environment.IsDevelopment() || configuration.GetValue("Security:DevelopmentHttps", false)), SameSite = SameSiteMode.Lax, Path = "/", MaxAge = lifetime, IsEssential = true };
     public static AccountDto Account(ApplicationUser user, bool admin) => new(user.Id, user.Name, user.Email!, user.EmailConfirmed, admin);
     public async Task<ApplicationUser> RequireAccount(HttpContext context)
     {

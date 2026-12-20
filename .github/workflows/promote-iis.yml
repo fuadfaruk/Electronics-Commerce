@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
       ack_license_hosting:
-        description: Oracle license and IIS .NET 10/Node 24 HttpPlatform, MySQL 8.4, SMTP, trusted TLS/proxies, persistent keys and permissions verified
+        description: Oracle license and IIS .NET 10/Node 24 HttpPlatform, MySQL 8.4, SMTP, HTTP/HTTPS and trusted proxy settings, persistent keys and permissions verified
         required: true
         type: boolean
         default: false

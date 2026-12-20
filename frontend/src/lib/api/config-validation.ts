@@ -30,11 +30,13 @@ export function validateStorefrontConfig(env: Record<string, string | undefined>
     return url;
   }
 
+  const allowHttp = env.STOREFRONT_ALLOW_HTTP ?? "true";
+  if (allowHttp !== "true" && allowHttp !== "false") throw new Error("STOREFRONT_ALLOW_HTTP must be true or false.");
   const storefront = urlSetting("STOREFRONT_URL", production ? undefined : "http://localhost:3000");
   if (storefront.pathname !== "/") throw new Error("STOREFRONT_URL must be the canonical storefront origin without a path.");
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(storefront.hostname);
-  if (production && storefront.protocol !== "https:" && !local) {
-    throw new Error("A production STOREFRONT_URL must use HTTPS.");
+  if (production && storefront.protocol !== "https:" && !local && allowHttp !== "true") {
+    throw new Error("A production HTTP STOREFRONT_URL is disabled because STOREFRONT_ALLOW_HTTP=false.");
   }
   const api = mode === "live" ? urlSetting("API_BASE_URL") : null;
   return {

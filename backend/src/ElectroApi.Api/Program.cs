@@ -67,7 +67,7 @@ public partial class Program
         builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
         builder.Services.ConfigureApplicationCookie(options =>
         {
-            var secureCookies = !builder.Environment.IsDevelopment() || configuration.GetValue("Security:DevelopmentHttps", false);
+            var secureCookies = ReadRequireHttps(builder.Configuration) && (!builder.Environment.IsDevelopment() || configuration.GetValue("Security:DevelopmentHttps", false));
             options.Cookie.Name = CommerceSecurity.AuthCookie;
             options.Cookie.HttpOnly = true; options.Cookie.SameSite = SameSiteMode.Lax; options.Cookie.Path = "/"; options.Cookie.Domain = null;
             options.Cookie.SecurePolicy = secureCookies ? CookieSecurePolicy.Always : CookieSecurePolicy.None;
@@ -92,7 +92,7 @@ public partial class Program
         });
         builder.Services.AddAntiforgery(options =>
         {
-            var secureCookies = !builder.Environment.IsDevelopment() || configuration.GetValue("Security:DevelopmentHttps", false);
+            var secureCookies = ReadRequireHttps(builder.Configuration) && (!builder.Environment.IsDevelopment() || configuration.GetValue("Security:DevelopmentHttps", false));
             options.HeaderName = "X-CSRF-Token"; options.Cookie.Name = "ElectroMart.Antiforgery";
             options.Cookie.HttpOnly = true; options.Cookie.SameSite = SameSiteMode.Lax; options.Cookie.Path = "/";
             options.Cookie.SecurePolicy = secureCookies ? CookieSecurePolicy.Always : CookieSecurePolicy.None;
@@ -138,7 +138,7 @@ public partial class Program
             return;
         }
         app.UseForwardedHeaders(); app.UseExceptionHandler();
-        if (!development) { app.UseHsts(); app.UseHttpsRedirection(); }
+        if (!development && ReadRequireHttps(app.Configuration)) { app.UseHsts(); app.UseHttpsRedirection(); }
         app.UseStatusCodePages(async context =>
         {
             var status = context.HttpContext.Response.StatusCode;
@@ -184,13 +184,24 @@ public partial class Program
         app.MapControllers(); await app.RunAsync();
     }
 
+    private static bool ReadRequireHttps(IConfiguration configuration)
+    {
+        var value = configuration["Security:RequireHttps"];
+        if (value is null) return false;
+        if (!bool.TryParse(value, out var requireHttps)) throw new InvalidOperationException("Security__RequireHttps must be true or false.");
+        return requireHttps;
+    }
+
     private static void ValidateConfiguration(IConfiguration configuration, IWebHostEnvironment environment)
     {
         var development = environment.IsDevelopment();
+        var requireHttps = ReadRequireHttps(configuration);
         var connection = configuration.GetConnectionString("DefaultConnection");
         if (string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException("Set a nonempty ConnectionStrings__DefaultConnection outside source control.");
-        if (!Uri.TryCreate(configuration["Storefront:Origin"], UriKind.Absolute, out var origin) || !string.IsNullOrEmpty(origin.UserInfo) || origin.AbsolutePath != "/" || !string.IsNullOrEmpty(origin.Query) || !string.IsNullOrEmpty(origin.Fragment) || origin.Scheme != "https" && !(development && origin.IsLoopback && origin.Scheme == "http"))
-            throw new InvalidOperationException("Storefront__Origin must be the canonical storefront HTTPS origin (local HTTP is development-only).");
+        if (!Uri.TryCreate(configuration["Storefront:Origin"], UriKind.Absolute, out var origin) || !string.IsNullOrEmpty(origin.UserInfo) || origin.AbsolutePath != "/" || !string.IsNullOrEmpty(origin.Query) || !string.IsNullOrEmpty(origin.Fragment) || origin.Scheme != "https" && !(origin.Scheme == "http" && (!requireHttps || development && origin.IsLoopback)))
+            throw new InvalidOperationException(requireHttps
+                ? "Storefront__Origin must be a canonical HTTPS origin without credentials, query, or fragment (Security__RequireHttps=true)."
+                : "Storefront__Origin must be a canonical HTTP or HTTPS origin without credentials, query, or fragment.");
         var keyPath = configuration["Security:KeyPath"];
         if (string.IsNullOrWhiteSpace(keyPath) || !Path.IsPathFullyQualified(keyPath)) throw new InvalidOperationException("Security__KeyPath must be an absolute persistent directory outside deployment artifacts.");
         var fullKeyPath = Path.GetFullPath(keyPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -202,7 +213,7 @@ public partial class Program
             var hosts = configuration["AllowedHosts"]?.Split(';', StringSplitOptions.TrimEntries) ?? [];
             if (hosts.Length == 0 || hosts.Any(host => string.IsNullOrWhiteSpace(host) || host.Contains('*') || Uri.CheckHostName(host) == UriHostNameType.Unknown))
                 throw new InvalidOperationException("Production AllowedHosts must contain explicit API hosts.");
-            if (string.IsNullOrWhiteSpace(configuration["Security:KeyCertificateThumbprint"])) throw new InvalidOperationException("Production requires a certificate-encrypted persistent Data Protection key ring.");
+            if (requireHttps && string.IsNullOrWhiteSpace(configuration["Security:KeyCertificateThumbprint"])) throw new InvalidOperationException("Production requires a certificate-encrypted persistent Data Protection key ring when HTTPS is required.");
             if (configuration.GetValue("Mail:Enabled", false) && (string.IsNullOrWhiteSpace(configuration["Mail:Host"]) || string.IsNullOrWhiteSpace(configuration["Mail:Sender"]) || !configuration.GetValue("Mail:EnableSsl", false))) throw new InvalidOperationException("Enabled production mail requires configured SMTP sender, host and TLS.");
             var mysql = new MySqlConnectionStringBuilder(connection);
             if (mysql.SslMode != MySqlSslMode.VerifyFull) throw new InvalidOperationException("Production MySQL requires SslMode=VerifyFull.");

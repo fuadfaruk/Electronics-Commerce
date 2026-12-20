@@ -94,7 +94,6 @@ public sealed class OwnerNotificationTests(ITestOutputHelper output)
     [InlineData("https://example.com/?token=synthetic-secret")]
     [InlineData("https://example.com/#proof=synthetic-secret")]
     [InlineData("ftp://example.com")]
-    [InlineData("http://example.com")]
     public void Staff_link_rejects_noncanonical_or_credential_bearing_origin_without_echoing_configuration(string? origin)
     {
         var configuration = Configuration();
@@ -107,13 +106,24 @@ public sealed class OwnerNotificationTests(ITestOutputHelper output)
     [Theory]
     [InlineData("https://example.com/")]
     [InlineData("http://localhost:3000")]
-    public void Staff_link_uses_canonical_root_including_local_development(string origin)
+    [InlineData("http://example.com")]
+    public void Staff_link_uses_canonical_root_including_http_hosting(string origin)
     {
         var configuration = Configuration();
         configuration["Storefront:Origin"] = origin;
         var builder = Builder(configuration);
         var order = SampleOrder();
         Assert.Contains($"Staff order: {new Uri(origin).GetLeftPart(UriPartial.Authority)}/admin/orders/{order.Id}\n", Body(builder.Read(builder.Create(order)!.ProtectedPayload)));
+    }
+
+    [Fact]
+    public void Staff_link_rejects_remote_http_when_https_is_explicitly_required()
+    {
+        var configuration = Configuration();
+        configuration["Storefront:Origin"] = "http://example.com";
+        configuration["Security:RequireHttps"] = "true";
+        var builder = Builder(configuration);
+        Assert.Throws<InvalidOperationException>(() => builder.Create(SampleOrder()));
     }
 
     [Fact]

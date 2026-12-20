@@ -296,10 +296,11 @@ Provide values through protected hosting settings, not checked-in JSON or packag
 | API setting | Requirement |
 | --- | --- |
 | `ConnectionStrings__DefaultConnection` | Dedicated runtime MySQL user, `SslMode=VerifyFull` |
-| `Storefront__Origin` | Exact canonical HTTPS origin |
+| `Storefront__Origin` | Exact canonical HTTP or HTTPS origin; use HTTPS when `Security__RequireHttps=true` |
+| `Security__RequireHttps` | `false` by default for HTTP hosting; set `true` to require HTTPS and Secure cookies |
 | `AllowedHosts` | Explicit API host names, no wildcard |
 | `Security__KeyPath` | Persistent absolute path outside deployment artifacts, restrictive ACL |
-| `Security__KeyCertificateThumbprint` | LocalMachine/My certificate with private-key access for the app identity |
+| `Security__KeyCertificateThumbprint` | LocalMachine/My certificate with private-key access for the app identity; required when `Security__RequireHttps=true` |
 | `Security__TrustedProxies__0` etc. | Only verified proxy IPs, one forwarded hop |
 | `Commerce__GuestOnly` | `true` for the current guest-only mode |
 | `Mail__Enabled` | `false` for the current database-only mode |
@@ -312,10 +313,17 @@ Provide values through protected hosting settings, not checked-in JSON or packag
 | `Telegram__BotToken`, `Telegram__OwnerChatId` | Required only for enabled alerts: protected API-only bot token and verified positive private owner chat ID |
 
 Frontend requires `STOREFRONT_MODE=live`, server-only `API_BASE_URL` and canonical
-`STOREFRONT_URL`; keep `STOREFRONT_GUEST_ONLY=true` for the current mode. Remote HTTP URLs are rejected. Host-only cookies have no Domain
-attribute. Production IIS requires the .NET10 Hosting Bundle, Node24 and
-HttpPlatformHandler support for standalone Next.js. Verify the host rather than
-assuming a legacy provider can run this stack.
+`STOREFRONT_URL`; keep `STOREFRONT_GUEST_ONLY=true` for the current mode. Plain HTTP
+origins are allowed by default, matching the API default. For HTTPS-only deployment,
+set `STOREFRONT_ALLOW_HTTP=false` on the frontend and `Security__RequireHttps=true` on
+the API. The packaged IIS frontend sets `STOREFRONT_ALLOW_HTTP=true`. No TLS certificate
+or certificate-encrypted Data Protection key ring is required for HTTP hosting. HTTP
+exposes traffic, credentials and session cookies to interception, so avoid sensitive or
+real customer use over plain HTTP. When HTTPS is enabled, Secure cookies remain the
+default. Persistent Data Protection key storage and restrictive ACLs are still required.
+Host-only cookies have no Domain attribute. Production IIS requires the .NET10 Hosting
+Bundle, Node24 and HttpPlatformHandler support for standalone Next.js. Verify the host
+rather than assuming a legacy provider can run this stack.
 
 ## Validation
 

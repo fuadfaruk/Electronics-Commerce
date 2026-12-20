@@ -67,5 +67,7 @@ describe("selected cookies and headers", () => {
     const good = "ElectroMart.Auth=value; Path=/; Secure; HttpOnly; SameSite=Lax";
     expect(allowSetCookie(good, true)).toBe(true);
     for (const bad of [good.replace("Path=/", "Path=/api"), `${good}; Domain=.example.test`, good.replace("; Secure", ""), good.replace("; HttpOnly", ""), good.replace("Lax", "None"), good.replace("ElectroMart.Auth", "Other"), `${good}\r\nX-Injected:secret`]) expect(allowSetCookie(bad, true)).toBe(false);
+    expect(allowSetCookie(good.replace("; Secure", ""), false)).toBe(true);
+    expect(allowSetCookie(good.replace("; Secure", "").replace("; HttpOnly", ""), false)).toBe(false);
   });
 });

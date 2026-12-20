@@ -25,6 +25,7 @@ internal sealed class CommerceApiFactory(string connectionString, string keyPath
                 ["Storefront:Origin"] = Origin,
                 ["Security:KeyPath"] = keyPath,
                 ["Security:DevelopmentHttps"] = "true",
+                ["Security:RequireHttps"] = "true",
                 ["Mail:Enabled"] = mailEnabled ? "true" : "false",
                 ["Mail:Host"] = mailEnabled ? "127.0.0.1" : "",
                 ["Mail:Port"] = "1025",
