@@ -112,14 +112,15 @@ function Assert-ReleaseLayout([string] $Path) {
     $aspnet = $api.SelectSingleNode('//system.webServer/aspNetCore')
     $handler = $api.SelectSingleNode('//system.webServer/handlers/add[@modules="AspNetCoreModuleV2"]')
     if (-not $aspnet -or -not $handler -or $aspnet.GetAttribute('processPath') -ne 'dotnet' -or
-        $aspnet.GetAttribute('arguments') -ne '.\ElectroApi.Api.dll' -or $aspnet.GetAttribute('stdoutLogEnabled') -ne 'false') {
-        throw 'API IIS configuration must use framework-dependent .NET and disabled stdout logging.'
+        $aspnet.GetAttribute('arguments') -ne '.\ElectroApi.Api.dll' -or $aspnet.GetAttribute('stdoutLogEnabled') -ne 'false' -or
+        $aspnet.GetAttribute('hostingModel') -ne 'inprocess') {
+        throw 'API IIS configuration must use framework-dependent .NET in-process hosting and disabled stdout logging.'
     }
     $runtime = Get-Content -LiteralPath (Join-Path $Path 'backend/ElectroApi.Api.runtimeconfig.json') -Raw | ConvertFrom-Json
     if ($runtime.runtimeOptions.tfm -ne 'net10.0' -or
         @($runtime.runtimeOptions.frameworks | Where-Object { $_.name -eq 'Microsoft.AspNetCore.App' -and $_.version -match '^10\.' }).Count -ne 1) { throw 'API release must be framework-dependent .NET 10.' }
     $dependencies = Get-Content -LiteralPath (Join-Path $Path 'backend/ElectroApi.Api.deps.json') -Raw | ConvertFrom-Json
-    if ($dependencies.runtimeTarget.name -notmatch '/win-x64$') { throw 'API release must have a Windows x64 dependency graph.' }
+    if ($dependencies.runtimeTarget.name -notmatch '/win-x86$') { throw 'API release must have a Windows x86 dependency graph.' }
     $front = Read-ReleaseXml (Join-Path $Path 'frontend/web.config')
     $platform = $front.SelectSingleNode('//system.webServer/httpPlatform')
     $frontHandler = $front.SelectSingleNode('//system.webServer/handlers/add[@modules="httpPlatformHandler"]')
@@ -210,7 +211,7 @@ if (-not $VerifyOnly) {
         schemaVersion = 1; revision = $Revision
         source = [ordered]@{ repository = $env:GITHUB_REPOSITORY; runId = $env:GITHUB_RUN_ID; runAttempt = $env:GITHUB_RUN_ATTEMPT;
             event = $env:GITHUB_EVENT_NAME; workflow = '.github/workflows/commerce-ci.yml' }
-        target = [ordered]@{ os = 'windows'; architecture = 'x64'; runtime = 'win-x64'; node = '24.17.0'; dotnetSdk = '10.0.401'; ef = '10.0.13'; selfContained = $false }
+        target = [ordered]@{ os = 'windows'; architecture = 'x86'; runtime = 'win-x86'; node = '24.17.0'; dotnetSdk = '10.0.401'; ef = '10.0.13'; selfContained = $false }
         paired = @('backend', 'frontend'); requiresProductionConfiguration = $true; deploymentApprovalGranted = $false
         files = $files
     }
@@ -229,7 +230,7 @@ if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf) -or -not (Test-Pa
 if ((Get-Content -LiteralPath $hashPath -Raw).Trim() -cne (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'The release manifest checksum does not match.' }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ($manifest.schemaVersion -ne 1 -or $manifest.revision -cne $Revision -or
-    $manifest.target.os -ne 'windows' -or $manifest.target.architecture -ne 'x64' -or $manifest.target.runtime -ne 'win-x64' -or
+    $manifest.target.os -ne 'windows' -or $manifest.target.architecture -ne 'x86' -or $manifest.target.runtime -ne 'win-x86' -or
     $manifest.target.node -ne '24.17.0' -or $manifest.target.dotnetSdk -ne '10.0.401' -or $manifest.target.ef -ne '10.0.13' -or
     $manifest.target.selfContained -ne $false -or ($manifest.paired -join ',') -ne 'backend,frontend' -or
     $manifest.requiresProductionConfiguration -ne $true -or $manifest.deploymentApprovalGranted -ne $false) { throw 'The manifest does not identify the required paired Windows release.' }

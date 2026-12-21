@@ -322,7 +322,9 @@ exposes traffic, credentials and session cookies to interception, so avoid sensi
 real customer use over plain HTTP. When HTTPS is enabled, Secure cookies remain the
 default. Persistent Data Protection key storage and restrictive ACLs are still required.
 Host-only cookies have no Domain attribute. Production IIS requires the .NET10 Hosting
-Bundle, Node24 and HttpPlatformHandler support for standalone Next.js. Verify the host
+Bundle, Node24 and HttpPlatformHandler support for standalone Next.js. The packaged API
+targets `win-x86` with the ASP.NET Core Module in-process hosting model, so the app pool
+must run 32-bit (x86) and have the x86 .NET 10 Hosting Bundle installed; verify the host
 rather than assuming a legacy provider can run this stack.
 
 ## Validation

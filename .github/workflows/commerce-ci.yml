@@ -198,7 +198,7 @@ jobs:
           NODE_ENV: production
         run: npm run build
       - name: Publish Framework-Dependent Windows API
-        run: dotnet publish backend/src/ElectroApi.Api/ElectroApi.Api.csproj --configuration Release --runtime win-x64 --self-contained false --output artifacts/api-publish -p:UseAppHost=false -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905
+        run: dotnet publish backend/src/ElectroApi.Api/ElectroApi.Api.csproj --configuration Release --runtime win-x86 --self-contained false --output artifacts/api-publish -p:UseAppHost=false -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905
       - name: Download Passing Evidence From This Run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
