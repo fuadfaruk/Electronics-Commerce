@@ -295,7 +295,7 @@ Provide values through protected hosting settings, not checked-in JSON or packag
 
 | API setting | Requirement |
 | --- | --- |
-| `ConnectionStrings__DefaultConnection` | Dedicated runtime MySQL user, `SslMode=VerifyFull` |
+| `ConnectionStrings__DefaultConnection` | Dedicated runtime MySQL user |
 | `Storefront__Origin` | Exact canonical HTTP or HTTPS origin; use HTTPS when `Security__RequireHttps=true` |
 | `Security__RequireHttps` | `false` by default for HTTP hosting; set `true` to require HTTPS and Secure cookies |
 | `AllowedHosts` | Explicit API host names, no wildcard |

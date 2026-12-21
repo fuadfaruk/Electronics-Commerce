@@ -21,7 +21,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -215,8 +214,6 @@ public partial class Program
                 throw new InvalidOperationException("Production AllowedHosts must contain explicit API hosts.");
             if (requireHttps && string.IsNullOrWhiteSpace(configuration["Security:KeyCertificateThumbprint"])) throw new InvalidOperationException("Production requires a certificate-encrypted persistent Data Protection key ring when HTTPS is required.");
             if (configuration.GetValue("Mail:Enabled", false) && (string.IsNullOrWhiteSpace(configuration["Mail:Host"]) || string.IsNullOrWhiteSpace(configuration["Mail:Sender"]) || !configuration.GetValue("Mail:EnableSsl", false))) throw new InvalidOperationException("Enabled production mail requires configured SMTP sender, host and TLS.");
-            var mysql = new MySqlConnectionStringBuilder(connection);
-            if (mysql.SslMode != MySqlSslMode.VerifyFull) throw new InvalidOperationException("Production MySQL requires SslMode=VerifyFull.");
         }
     }
 

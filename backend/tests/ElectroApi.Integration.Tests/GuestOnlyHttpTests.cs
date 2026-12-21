@@ -162,7 +162,7 @@ public sealed class GuestOnlyHttpTests
             ["Mail:Enabled"] = "false", ["Mail:Host"] = "", ["Mail:Sender"] = "", ["Mail:EnableSsl"] = "false",
             ["OwnerNotifications:Enabled"] = "false", ["Telegram:BotToken"] = "synthetic-invalid-token", ["Telegram:OwnerChatId"] = "@synthetic-owner"
         };
-        await using var factory = new CommerceApiFactory(UnusedConnection.Replace("SslMode=Disabled", "SslMode=VerifyFull"), Keys(), environment: "Production", overrides: settings);
+        await using var factory = new CommerceApiFactory(UnusedConnection, Keys(), environment: "Production", overrides: settings);
         await using var host = WithoutDatabase(factory, new ReceiptCommerce()); using var browser = Browser(host);
         var quote = await Quote(browser);
         using var accepted = await CommerceApiFactory.Send(browser, "Order", Request(quote), "production-guest-key-123456789"); Receipt(await Data(accepted));
