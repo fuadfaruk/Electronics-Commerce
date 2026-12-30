@@ -41,11 +41,11 @@ docker compose up -d --wait
 dotnet tool restore
 dotnet restore backend/ElectroApi.slnx
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
-$env:ConnectionStrings__DefaultConnection = 'Server=127.0.0.1;Port=33084;Database=electromart_mvp_dev;User ID=root;Password=<local-root-password>;SslMode=Disabled;'
+$env:ConnectionStrings__DefaultConnection = 'Server=127.0.0.1;Port=33084;Database=electromart_mvp_dev;User ID=root;Password=<local-root-password>;SslMode=Disabled;AllowPublicKeyRetrieval=True;'
 $env:Security__KeyPath = 'C:\LocalState\ElectroMart\keys'
 $env:Storefront__Origin = 'http://localhost:3000'
 dotnet run --project backend/src/ElectroApi.Api --no-launch-profile -- --migrate-dev --seed-dev
-$env:ConnectionStrings__DefaultConnection = 'Server=127.0.0.1;Port=33084;Database=electromart_mvp_dev;User ID=electromart;Password=<local-app-password>;SslMode=Disabled;'
+$env:ConnectionStrings__DefaultConnection = 'Server=127.0.0.1;Port=33084;Database=electromart_mvp_dev;User ID=electromart;Password=<local-app-password>;SslMode=Disabled;AllowPublicKeyRetrieval=True;'
 dotnet run --project backend/src/ElectroApi.Api --no-launch-profile --urls 'http://localhost:5249'
 ```
 
@@ -55,6 +55,9 @@ production requires encrypted persistent keys. The migration/seed CLI refuses a
 nonlocal server or a database other than `electromart_mvp_dev`/`electromart_test_*`.
 Seed refuses a nonempty catalog and labels all 17 products as development samples.
 It does not reset, import or modify an existing production database.
+`AllowPublicKeyRetrieval=True` is needed here because local MySQL uses password
+authentication without TLS; keep this setting limited to loopback development/test
+connections and use TLS rather than this option for remote databases.
 
 In a frontend terminal, use the locked install and explicit server-only settings:
 
@@ -331,7 +334,7 @@ rather than assuming a legacy provider can run this stack.
 
 ```powershell
 dotnet build backend/ElectroApi.slnx
-$env:ELECTROMART_TEST_MYSQL = 'Server=127.0.0.1;Port=33084;User ID=root;Password=<local-root-password>;SslMode=Disabled;'
+$env:ELECTROMART_TEST_MYSQL = 'Server=127.0.0.1;Port=33084;User ID=root;Password=<local-root-password>;SslMode=Disabled;AllowPublicKeyRetrieval=True;'
 dotnet test backend/ElectroApi.slnx --filter 'FullyQualifiedName!~Protected_outbox_delivers_through_real_local_SMTP_capture_and_scrubs_sent_payload' --collect:'XPlat Code Coverage' --logger trx
 dotnet list backend/ElectroApi.slnx package --vulnerable --include-transitive
 ```
