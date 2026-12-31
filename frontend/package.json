@@ -65,7 +65,7 @@
       "minimatch": "$minimatch"
     },
     "@typescript-eslint/typescript-estree@8.71.0": {
-      "minimatch": "11.0.19"
+      "minimatch": "11.0.31"
     },
     "cross-spawn@7.0.6": "7.1.2",
     "semver@6.3.1": "6.3.2",
