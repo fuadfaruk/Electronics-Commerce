@@ -294,8 +294,7 @@ describe("default guest-only checkout", () => {
     expect(view.container.textContent).not.toMatch(/private order link|verification email|account history/i);
     expect(view.container.querySelector('a[href^="/account"]')).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Place order" }));
-    await screen.findByRole("heading", { name: "Order received" });
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Order received" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Order received" })));
     expect(screen.getByText(`Order ${order.number}`)).toBeTruthy();
     expect(screen.getByText("Order total")).toBeTruthy();
     expect(view.container.textContent).not.toMatch(/Pending|Unpaid|fulfillment|timeline|tracking|refresh/i);
